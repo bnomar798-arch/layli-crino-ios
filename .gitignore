@@ -1,0 +1,13 @@
+node_modules/
+dist/
+ios/App/App/public/
+ios/App/build/
+ios/App/Pods/
+ios/App/output/
+DerivedData/
+xcuserdata/
+*.xcuserdatad
+*.xcworkspace/xcuserdata/
+.DS_Store
+*.ipa
+*.xcarchive

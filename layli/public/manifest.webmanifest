@@ -1,0 +1,31 @@
+{
+  "name": "Layli — Baby Sleep",
+  "short_name": "Layli",
+  "description": "Nap predictions and one-tap sleep log for your baby.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1430",
+  "theme_color": "#0d1430",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "قيلولة • Nap",
+      "short_name": "قيلولة",
+      "description": "بدء قيلولة بضغطة واحدة",
+      "url": "/app?action=start-nap",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "رضعة • Feed",
+      "short_name": "رضعة",
+      "description": "تسجيل رضعة بسرعة",
+      "url": "/app?action=log-feed",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

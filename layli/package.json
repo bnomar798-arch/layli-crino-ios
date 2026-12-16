@@ -1,0 +1,36 @@
+{
+  "name": "babysleep",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Baby sleep tracker PWA — nap predictions, wake windows, night log (like crino stack)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --port 4173 --host 127.0.0.1",
+    "cap:add": "cap add android && cap add ios",
+    "cap:sync": "npm run build && cap sync",
+    "cap:android": "npm run build && cap sync android && cd android && gradlew assembleDebug",
+    "cap:ios": "npm run build && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  }
+}

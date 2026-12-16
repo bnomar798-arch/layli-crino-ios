@@ -1,0 +1,79 @@
+name: Build iOS (unsigned IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: ${{ matrix.app }}
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [layli, crino]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.app }}
+        run: npm install --no-audit --no-fund
+
+      - name: Build web assets
+        working-directory: ${{ matrix.app }}
+        run: npm run build
+
+      - name: Capacitor sync (iOS)
+        working-directory: ${{ matrix.app }}
+        run: npx cap sync ios
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Resolve Swift packages
+        working-directory: ${{ matrix.app }}/ios/App
+        run: xcodebuild -resolvePackageDependencies -project App.xcodeproj -scheme App
+
+      - name: Archive (unsigned)
+        working-directory: ${{ matrix.app }}/ios/App
+        run: |
+          xcodebuild archive \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/${{ matrix.app }}.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd-${{ matrix.app }}" \
+            -quiet \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+          test -d "$RUNNER_TEMP/${{ matrix.app }}.xcarchive"
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find "$RUNNER_TEMP/${{ matrix.app }}.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -n 1)
+          echo "App: $APP_PATH"
+          if [ "${{ matrix.app }}" = "layli" ]; then OUT="Layli-unsigned.ipa"; else OUT="Crino-unsigned.ipa"; fi
+          rm -rf "$RUNNER_TEMP/pkg" && mkdir -p "$RUNNER_TEMP/pkg/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/pkg/Payload/"
+          cd "$RUNNER_TEMP/pkg"
+          zip -qry "$GITHUB_WORKSPACE/$OUT" Payload
+          ls -lh "$GITHUB_WORKSPACE/$OUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-ipa
+          path: ${{ matrix.app == 'layli' && 'Layli-unsigned.ipa' || 'Crino-unsigned.ipa' }}
+          if-no-files-found: error
