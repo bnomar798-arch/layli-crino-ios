@@ -520,13 +520,6 @@ function Dashboard({
         <div className="orb-wrap">
           <div className="orb">
             <svg className="orb-ring" viewBox="0 0 200 200" aria-hidden="true">
-              <defs>
-                <linearGradient id="orbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#5ad1b5" />
-                  <stop offset="55%" stopColor="#ffb86b" />
-                  <stop offset="100%" stopColor="#ff8fab" />
-                </linearGradient>
-              </defs>
               <circle className="orb-track" cx="100" cy="100" r="88" />
               <circle
                 className="orb-prog"
