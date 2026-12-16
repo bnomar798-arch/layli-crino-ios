@@ -313,6 +313,8 @@ function Dashboard({
 }) {
   const open = currentNap(store.naps)
   const sleeping = !!open
+  // فالليل كنسميو «النوم» ماشي «القيلولة» ونبدلو الإيموجي للقمر
+  const isNight = now.getHours() >= 19 || now.getHours() < 7
   const target = nextNapTarget(store.baby, store.naps, now)
   const minsLeft = Math.round((+target - +now) / 60000)
   const stats = todayStats(store, now)
@@ -537,7 +539,7 @@ function Dashboard({
               />
             </svg>
             <div className="orb-glass">
-              <span className="orb-emoji">{sleeping ? '🌙' : '☀️'}</span>
+              <span className="orb-emoji">{sleeping || isNight ? '🌙' : '☀️'}</span>
               <span className="orb-pct">
                 {sleeping
                   ? fmtDuration(Math.round((+now - +new Date(open.start)) / 60000))
@@ -550,7 +552,7 @@ function Dashboard({
             {monthLabel(ageMonths(store.baby.birthdate, now), t)} · {t.wakeCol} {band.wwMin}–{band.wwMax} {t.inMin}
           </div>
           <div className="countdown">{sleeping ? fmtDuration(Math.round((+now - +new Date(open.start)) / 60000)) : countdownText}</div>
-          <div className="countdown-label">{sleeping ? t.sleepingNow : t.nextNapIn}</div>
+          <div className="countdown-label">{sleeping ? t.sleepingNow : isNight ? t.nextSleepIn : t.nextNapIn}</div>
           <div className="state-sub">
             {sleeping ? `${t.sleepingNow} · ${fmtTime(open.start)}` : t.awakeNow}
           </div>
