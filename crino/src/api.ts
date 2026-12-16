@@ -1,11 +1,14 @@
 import { t } from './i18n'
 
-// داخل تطبيق Capacitor الأصلي (capacitor://localhost) الـ API على خادم الإنتاج؛
+// داخل تطبيق Capacitor الأصلي الـ API على خادم الإنتاج؛
 // فالمتصفح نفسه (نفس الأصل) بلا بادئة.
-const API_BASE =
-  typeof window !== 'undefined' && /^capacitor:/.test(window.location.protocol)
-    ? 'https://crino.dpdns.org'
-    : ''
+// ملاحظة: Android كيخدم بـ https://localhost وiOS بـ capacitor://localhost،
+// لهذا كنكشفو البيئة عبر Capacitor ماشي غير عبر scheme.
+const nativeShell =
+  typeof window !== 'undefined' &&
+  ((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ||
+    /^capacitor:/.test(window.location.protocol))
+const API_BASE = nativeShell ? 'https://crino.dpdns.org' : ''
 import type {
   AdminAd,
   AdminOverview,
@@ -146,8 +149,11 @@ export const api = {
     dueDay?: number
   }) => request<{ ok: true }>('/api/subscriptions', { method: 'POST', body: JSON.stringify(body) }),
 
-  updateSubscription: (id: string, body: { amount?: number; dueDay?: number; gate?: boolean }) =>
+  updateSubscription: (id: string, body: { amount?: number; dueDay?: number; gate?: boolean; archived?: boolean }) =>
     request<{ ok: true }>(`/api/subscriptions/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+
+  archiveSubscription: (id: string) =>
+    request<{ ok: true }>(`/api/subscriptions/${id}`, { method: 'PATCH', body: JSON.stringify({ archived: true }) }),
 
   togglePayment: (body: { subscriptionId: string; userId: string; month: string; paid: boolean }) =>
     request<{ ok: true; paid: boolean }>('/api/payments', { method: 'POST', body: JSON.stringify(body) }),
