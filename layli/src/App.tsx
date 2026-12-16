@@ -110,6 +110,12 @@ function InstallCard({ t }: { t: Dict }) {
       ) : (
         <p style={{ marginTop: 8 }}>{t.installIos}</p>
       )}
+      {typeof window !== 'undefined' &&
+      !(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ? (
+        <a className="btn-apk" href="/layli-android-v1.0.0.apk" download>
+          ⬇️ {t.installApk} · Android · 1.4 MB
+        </a>
+      ) : null}
     </div>
   )
 }

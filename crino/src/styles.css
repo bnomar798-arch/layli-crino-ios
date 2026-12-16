@@ -1336,6 +1336,18 @@ select {
   border-radius: 16px;
 }
 
+.btn-apk {
+  background: var(--green);
+  color: #04241a;
+  text-decoration: none;
+  box-shadow: 0 14px 28px -14px rgba(53, 224, 161, 0.55), inset 0 1px 0 rgba(var(--tint), 0.45);
+}
+
+.iv-apk {
+  margin-top: 12px;
+  width: 100%;
+}
+
 .spinner {
   width: 15px;
   height: 15px;

@@ -163,6 +163,11 @@ export function InstallHelp({ variant = 'card' }: { variant?: 'card' | 'inline' 
           <Icon name="bell" size={15} />
           <span>{t('install.videoWarn')}</span>
         </p>
+
+        <a className="btn btn-apk btn-full iv-apk" href="/crino-android-v1.0.0.apk" download>
+          <Icon name="download" size={16} />
+          {t('install.apk')}
+        </a>
       </div>
     </div>
   ) : null

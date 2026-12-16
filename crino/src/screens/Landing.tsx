@@ -99,6 +99,10 @@ export default function Landing({ onLogin, onCreate }: { onLogin: () => void; on
               <Icon name="users" size={18} />
               {t('landing.createTeam')}
             </button>
+            <a className="btn btn-apk btn-lg" href="/crino-android-v1.0.0.apk" download>
+              <Icon name="download" size={18} />
+              {t('install.apk')}
+            </a>
             <button type="button" className="btn btn-ghost btn-lg" onClick={onLogin}>
               <Icon name="user" size={18} />
               {t('auth.tabLogin')}

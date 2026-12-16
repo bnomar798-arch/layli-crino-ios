@@ -268,6 +268,12 @@ a { color: var(--peach); }
 .install-card h3 { font-size: 16.5px; margin-bottom: 6px; }
 .install-card p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
 .install-btn { margin-top: 14px; width: 100%; }
+.btn-apk {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 10px; padding: 13px 16px; border-radius: 16px;
+  background: var(--mint); color: #06251d; font-weight: 900; font-size: 14px;
+  text-decoration: none;
+}
 .field { display: block; margin-bottom: 14px; text-align: start; }
 .field span { display: block; font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
 .field input {
