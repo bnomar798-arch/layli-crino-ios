@@ -207,7 +207,7 @@
     "profile.pushChecking": "Benachrichtigungen werden geprüft…",
     "profile.enablePush": "Benachrichtigungen aktivieren",
     "profile.logout": "Abmelden",
-    "profile.version": "crino · Version 1.0",
+    "profile.version": "crino · Version 1.0.1",
     "profile.dangerTitle": "Konto löschen",
     "profile.dangerSub": "Löscht dein Konto, deine Buchungen und Meldungen endgültig — nicht rückgängig zu machen",
     "profile.deleteAccountHint": "Gib dein Passwort ein, um das Löschen zu bestätigen. Das kann nicht rückgängig gemacht werden.",

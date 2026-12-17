@@ -207,7 +207,7 @@
     "profile.pushChecking": "Checking notifications…",
     "profile.enablePush": "Enable notifications",
     "profile.logout": "Sign out",
-    "profile.version": "crino · version 1.0",
+    "profile.version": "crino · version 1.0.1",
     "profile.dangerTitle": "Delete account",
     "profile.dangerSub": "Permanently erases your account, bookings and notifications",
     "profile.deleteAccountHint": "Enter your password to confirm. This action cannot be undone.",

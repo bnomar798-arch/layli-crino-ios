@@ -3,7 +3,18 @@ import { t } from './i18n'
 // داخل تطبيق Capacitor الأصلي الـ API على خادم الإنتاج؛
 // فالمتصفح نفسه (نفس الأصل) بلا بادئة.
 import { isNativeApp } from './native'
-const API_BASE = isNativeApp() ? 'https://crino.dpdns.org' : ''
+// الدومين الرسمي، وبديل workers.dev إلا فشل الاتصال (DNS/شبكة) — كنتذكر الاختيار
+const NATIVE_HOSTS = ['https://crino.dpdns.org', 'https://crino.omarbnn798.workers.dev']
+const HOST_KEY = 'crino-api-host'
+let currentHost = (() => {
+  try {
+    const saved = localStorage.getItem(HOST_KEY)
+    if (saved && NATIVE_HOSTS.includes(saved)) return saved
+  } catch {
+    /* ignore */
+  }
+  return NATIVE_HOSTS[0]
+})()
 import type {
   AdminAd,
   AdminOverview,
@@ -35,18 +46,39 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     init?.signal && timeoutSignal
       ? AbortSignal.any([init.signal, timeoutSignal])
       : init?.signal || timeoutSignal
-  const response = await fetch(API_BASE + path, {
-    credentials: 'include',
-    headers: init?.body ? { 'content-type': 'application/json' } : undefined,
-    ...init,
-    ...(signal ? { signal } : {}),
-  })
-  const text = await response.text()
-  const payload = text ? JSON.parse(text) : {}
-  if (!response.ok) {
-    throw new ApiError(payload.error || t('common.error'), response.status)
+  // فالتطبيق الأصلي كنجربو الدومين الرسمي، وإلا فشل الاتصال كندوزو للبديل
+  const hosts = isNativeApp() ? [currentHost, ...NATIVE_HOSTS.filter((h) => h !== currentHost)] : ['']
+  let lastError: unknown = null
+  for (const host of hosts) {
+    try {
+      const response = await fetch(host + path, {
+        credentials: 'include',
+        headers: init?.body ? { 'content-type': 'application/json' } : undefined,
+        ...init,
+        ...(signal ? { signal } : {}),
+      })
+      const text = await response.text()
+      const payload = text ? JSON.parse(text) : {}
+      if (!response.ok) {
+        throw new ApiError(payload.error || t('common.error'), response.status)
+      }
+      if (host && host !== currentHost) {
+        currentHost = host
+        try {
+          localStorage.setItem(HOST_KEY, host)
+        } catch {
+          /* ignore */
+        }
+      }
+      return payload as T
+    } catch (error) {
+      // غير أخطاء الشبكة (ولا المهلة) كتخلي التحويل للدومين البديل
+      const networkError = error instanceof TypeError || (error as { name?: string })?.name === 'AbortError'
+      if (error instanceof ApiError || !networkError) throw error
+      lastError = error
+    }
   }
-  return payload as T
+  throw lastError
 }
 
 export const api = {
@@ -232,7 +264,7 @@ export const api = {
   adClickUrl: (id: string) => `/api/ads/c/${id}`,
 
   adView: (id: string) =>
-    fetch(API_BASE + '/api/ads/v', {
+    fetch((isNativeApp() ? currentHost : '') + '/api/ads/v', {
       method: 'POST',
       credentials: 'include',
       headers: { 'content-type': 'application/json' },

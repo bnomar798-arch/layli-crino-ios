@@ -207,7 +207,7 @@
     "profile.pushChecking": "Vérification des notifications…",
     "profile.enablePush": "Activer les notifications",
     "profile.logout": "Déconnexion",
-    "profile.version": "crino · version 1.0",
+    "profile.version": "crino · version 1.0.1",
     "profile.dangerTitle": "Supprimer le compte",
     "profile.dangerSub": "Efface définitivement votre compte, vos réservations et vos notifications",
     "profile.deleteAccountHint": "Saisissez votre mot de passe pour confirmer. Cette action est définitive.",
