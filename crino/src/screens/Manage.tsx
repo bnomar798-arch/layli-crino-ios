@@ -26,6 +26,7 @@ export default function Manage({
   onDeletePlayer,
   onAddSubscription,
   onUpdateSubscription,
+  onArchiveSubscription,
   onNotify,
   onSaveReminders,
   onSaveCurrency,
@@ -52,6 +53,7 @@ export default function Manage({
     dueDay: number
   }) => Promise<void>
   onUpdateSubscription: (id: string, body: { amount: number; dueDay: number }) => Promise<boolean>
+  onArchiveSubscription: (id: string) => Promise<boolean>
   onNotify: (userId: string, title: string, body: string) => Promise<void>
   onSaveReminders: (enabled: boolean, hours: number[]) => Promise<void>
   onSaveCurrency: (currency: Currency) => Promise<void>
@@ -82,6 +84,7 @@ export default function Manage({
   const [editSub, setEditSub] = useState<Subscription | null>(null)
   const [editAmount, setEditAmount] = useState('')
   const [editDueDay, setEditDueDay] = useState('5')
+  const [subDeleteFor, setSubDeleteFor] = useState<Subscription | null>(null)
 
   const [remindEnabled, setRemindEnabled] = useState(data.reminders.enabled)
   const [remindHours, setRemindHours] = useState<number[]>(data.reminders.hours)
@@ -380,6 +383,13 @@ export default function Manage({
                 >
                   <Icon name="edit" size={16} />
                 </button>
+                <button
+                  className="mini-btn danger"
+                  title={t('manage.deleteSub')}
+                  onClick={() => setSubDeleteFor(subscription)}
+                >
+                  <Icon name="trash" size={16} />
+                </button>
               </div>
             ))}
             {data.subscriptions.length === 0 ? <Empty title={t('manage.noSubs')} /> : null}
@@ -579,6 +589,29 @@ export default function Manage({
               }}
             >
               {t('manage.saveEdit')}
+            </Button>
+          </div>
+        ) : null}
+      </Sheet>
+
+      <Sheet open={Boolean(subDeleteFor)} title={t('manage.deleteSub')} onClose={() => setSubDeleteFor(null)}>
+        {subDeleteFor ? (
+          <div className="form">
+            <p className="muted small">{t('manage.deleteSubBody', { name: subDeleteFor.name })}</p>
+            <Button
+              variant="danger"
+              full
+              icon="trash"
+              loading={busy === `sub-del:${subDeleteFor.id}`}
+              onClick={async () => {
+                const ok = await onArchiveSubscription(subDeleteFor.id)
+                if (ok) setSubDeleteFor(null)
+              }}
+            >
+              {t('common.delete')}
+            </Button>
+            <Button variant="soft" full onClick={() => setSubDeleteFor(null)}>
+              {t('common.back')}
             </Button>
           </div>
         ) : null}

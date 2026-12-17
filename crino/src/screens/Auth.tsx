@@ -12,7 +12,7 @@ export default function Auth({
 }: {
   needsSetup: boolean
   initialMode?: 'login' | 'setup'
-  onDone: () => void
+  onDone: () => void | Promise<void>
 }) {
   const t = useT()
   const [mode, setMode] = useState<'login' | 'setup'>(needsSetup ? 'setup' : initialMode)
@@ -44,7 +44,8 @@ export default function Auth({
       } else {
         await api.login({ code: code.toUpperCase(), password })
       }
-      onDone()
+      // ننتظرو تحميل البيانات باش أي مشكل فالجلسة يبان فالتطبيق عوض ما يضيع بصمت
+      await onDone()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('auth.serverError'))
     } finally {

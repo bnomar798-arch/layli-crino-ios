@@ -3,18 +3,6 @@ import { t } from './i18n'
 // داخل تطبيق Capacitor الأصلي الـ API على خادم الإنتاج؛
 // فالمتصفح نفسه (نفس الأصل) بلا بادئة.
 import { isNativeApp } from './native'
-// الدومين الرسمي، وبديل workers.dev إلا فشل الاتصال (DNS/شبكة) — كنتذكر الاختيار
-const NATIVE_HOSTS = ['https://crino.dpdns.org', 'https://crino.omarbnn798.workers.dev']
-const HOST_KEY = 'crino-api-host'
-let currentHost = (() => {
-  try {
-    const saved = localStorage.getItem(HOST_KEY)
-    if (saved && NATIVE_HOSTS.includes(saved)) return saved
-  } catch {
-    /* ignore */
-  }
-  return NATIVE_HOSTS[0]
-})()
 import type {
   AdminAd,
   AdminOverview,
@@ -38,47 +26,98 @@ export class ApiError extends Error {
   }
 }
 
+// الدومين الرسمي، وبديل workers.dev إلا فشل الاتصال (DNS/شبكة) — كنتذكر الاختيار
+const NATIVE_HOSTS = ['https://crino.dpdns.org', 'https://crino.omarbnn798.workers.dev']
+const HOST_KEY = 'crino-api-host'
+const TOKEN_KEY = 'crino-session-token'
+const REQUEST_TIMEOUT = 8000
+
+function readStorage(key: string): string {
+  try {
+    return localStorage.getItem(key) || ''
+  } catch {
+    return ''
+  }
+}
+
+function writeStorage(key: string, value: string) {
+  try {
+    if (value) localStorage.setItem(key, value)
+    else localStorage.removeItem(key)
+  } catch {
+    /* ignore */
+  }
+}
+
+let currentHost = (() => {
+  const saved = readStorage(HOST_KEY)
+  return saved && NATIVE_HOSTS.includes(saved) ? saved : NATIVE_HOSTS[0]
+})()
+
+// فالتطبيق الأصلي الجلسة كتتسجل كـ token محلي (Authorization: Bearer) عوض الكوكي،
+// حيت WebView كيبلوكي كوكي الطرف الثالث. المتصفح كيبقى على الكوكي العادي.
+function nativeToken(): string {
+  return isNativeApp() ? readStorage(TOKEN_KEY) : ''
+}
+
+function storeNativeToken(token: string) {
+  if (isNativeApp()) writeStorage(TOKEN_KEY, token)
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  // مهلة 20 ثانية: طلب علق (سيرفر بارد/شبكة) ما يخليش التطبيق على شاشة البداية للأبد
-  const timeoutSignal =
-    typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(20000) : undefined
-  const signal =
-    init?.signal && timeoutSignal
-      ? AbortSignal.any([init.signal, timeoutSignal])
-      : init?.signal || timeoutSignal
+  const native = isNativeApp()
+  const token = nativeToken()
   // فالتطبيق الأصلي كنجربو الدومين الرسمي، وإلا فشل الاتصال كندوزو للبديل
-  const hosts = isNativeApp() ? [currentHost, ...NATIVE_HOSTS.filter((h) => h !== currentHost)] : ['']
+  const hosts = native ? [currentHost, ...NATIVE_HOSTS.filter((h) => h !== currentHost)] : ['']
   let lastError: unknown = null
   for (const host of hosts) {
+    // مهلة خاصة بكل دومين (بلا AbortSignal.timeout حيت ماشي مدعوم فكل WebView قديم)
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
     try {
+      const headers: Record<string, string> = {}
+      if (init?.body) headers['content-type'] = 'application/json'
+      if (token) headers.authorization = `Bearer ${token}`
+      if (native) headers['x-crino-client'] = 'native'
       const response = await fetch(host + path, {
-        credentials: 'include',
-        headers: init?.body ? { 'content-type': 'application/json' } : undefined,
         ...init,
-        ...(signal ? { signal } : {}),
+        credentials: 'include',
+        headers,
+        signal: controller.signal,
       })
       const text = await response.text()
-      const payload = text ? JSON.parse(text) : {}
+      let payload: any = {}
+      let parsed = true
+      try {
+        payload = text ? JSON.parse(text) : {}
+      } catch {
+        parsed = false
+      }
       if (!response.ok) {
-        throw new ApiError(payload.error || t('common.error'), response.status)
+        // صفحة HTML/خطأ Cloudflare (403/5xx) = مشكل دومين، نجربو البديل
+        if (!parsed && (response.status === 403 || response.status >= 500)) {
+          throw new TypeError('bad gateway')
+        }
+        throw new ApiError((parsed && payload && payload.error) || t('common.error'), response.status)
+      }
+      if (!parsed) throw new TypeError('invalid response')
+      if (payload && typeof payload.token === 'string' && payload.token) {
+        storeNativeToken(payload.token)
       }
       if (host && host !== currentHost) {
         currentHost = host
-        try {
-          localStorage.setItem(HOST_KEY, host)
-        } catch {
-          /* ignore */
-        }
+        writeStorage(HOST_KEY, host)
       }
       return payload as T
     } catch (error) {
-      // غير أخطاء الشبكة (ولا المهلة) كتخلي التحويل للدومين البديل
-      const networkError = error instanceof TypeError || (error as { name?: string })?.name === 'AbortError'
-      if (error instanceof ApiError || !networkError) throw error
+      // أخطاء الشبكة/المهلة/رد غير صالح → نجربو الدومين البديل
+      if (error instanceof ApiError) throw error
       lastError = error
+    } finally {
+      clearTimeout(timer)
     }
   }
-  throw lastError
+  throw lastError || new TypeError('network error')
 }
 
 export const api = {
@@ -95,12 +134,18 @@ export const api = {
     clubName?: string
     trap?: string
     pow: { id: string; nonce: string }
-  }) => request<{ ok: true }>('/api/setup', { method: 'POST', body: JSON.stringify(body) }),
+  }) => request<{ ok: true; token?: string }>('/api/setup', { method: 'POST', body: JSON.stringify(body) }),
 
   login: (body: { code: string; password: string }) =>
-    request<{ ok: true }>('/api/login', { method: 'POST', body: JSON.stringify(body) }),
+    request<{ ok: true; token?: string }>('/api/login', { method: 'POST', body: JSON.stringify(body) }),
 
-  logout: () => request<{ ok: true }>('/api/logout', { method: 'POST' }),
+  logout: async () => {
+    try {
+      return await request<{ ok: true }>('/api/logout', { method: 'POST' })
+    } finally {
+      storeNativeToken('')
+    }
+  },
 
   bootstrap: (month?: string) =>
     request<Bootstrap>(`/api/bootstrap${month ? `?month=${month}` : ''}`),

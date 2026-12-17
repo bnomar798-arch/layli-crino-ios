@@ -166,7 +166,7 @@ export function InstallHelp({ variant = 'card' }: { variant?: 'card' | 'inline' 
         </p>
 
         {isNativeApp() ? null : (
-          <a className="btn btn-apk btn-full iv-apk" href="/crino-android-v1.0.0.apk" download>
+          <a className="btn btn-apk btn-full iv-apk" href="/crino-android-v1.0.2.apk" download>
             <Icon name="download" size={16} />
             {t('install.apk')}
           </a>

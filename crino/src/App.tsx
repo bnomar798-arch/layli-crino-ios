@@ -347,6 +347,10 @@ export default function App() {
             const result = await run(`sub:${id}`, () => api.updateSubscription(id, body), t('app.toast.subUpdated'))
             return Boolean(result)
           }}
+          onArchiveSubscription={async (id) => {
+            const result = await run(`sub-del:${id}`, () => api.archiveSubscription(id), t('app.toast.subDeleted'))
+            return Boolean(result)
+          }}
           onNotify={async (userId, title, body) => {
             await run('notify', () => api.notify({ userId, title, body }), t('app.toast.notified'))
           }}

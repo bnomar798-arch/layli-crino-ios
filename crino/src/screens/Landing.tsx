@@ -101,7 +101,7 @@ export default function Landing({ onLogin, onCreate }: { onLogin: () => void; on
               {t('landing.createTeam')}
             </button>
             {isNativeApp() ? null : (
-              <a className="btn btn-apk btn-lg" href="/crino-android-v1.0.0.apk" download>
+              <a className="btn btn-apk btn-lg" href="/crino-android-v1.0.2.apk" download>
                 <Icon name="download" size={18} />
                 {t('install.apk')}
               </a>
