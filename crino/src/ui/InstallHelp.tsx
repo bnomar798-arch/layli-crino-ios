@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { localeLabel, useI18n } from '../i18n'
+import { isNativeApp } from '../native'
 import { Button } from './kit'
 import { Icon } from './Icon'
 
@@ -164,10 +165,12 @@ export function InstallHelp({ variant = 'card' }: { variant?: 'card' | 'inline' 
           <span>{t('install.videoWarn')}</span>
         </p>
 
-        <a className="btn btn-apk btn-full iv-apk" href="/crino-android-v1.0.0.apk" download>
-          <Icon name="download" size={16} />
-          {t('install.apk')}
-        </a>
+        {isNativeApp() ? null : (
+          <a className="btn btn-apk btn-full iv-apk" href="/crino-android-v1.0.0.apk" download>
+            <Icon name="download" size={16} />
+            {t('install.apk')}
+          </a>
+        )}
       </div>
     </div>
   ) : null

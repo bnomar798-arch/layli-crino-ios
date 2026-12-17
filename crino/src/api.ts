@@ -2,13 +2,8 @@ import { t } from './i18n'
 
 // داخل تطبيق Capacitor الأصلي الـ API على خادم الإنتاج؛
 // فالمتصفح نفسه (نفس الأصل) بلا بادئة.
-// ملاحظة: Android كيخدم بـ https://localhost وiOS بـ capacitor://localhost،
-// لهذا كنكشفو البيئة عبر Capacitor ماشي غير عبر scheme.
-const nativeShell =
-  typeof window !== 'undefined' &&
-  ((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ||
-    /^capacitor:/.test(window.location.protocol))
-const API_BASE = nativeShell ? 'https://crino.dpdns.org' : ''
+import { isNativeApp } from './native'
+const API_BASE = isNativeApp() ? 'https://crino.dpdns.org' : ''
 import type {
   AdminAd,
   AdminOverview,
